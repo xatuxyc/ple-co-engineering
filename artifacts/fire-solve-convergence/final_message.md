@@ -1,0 +1,18 @@
+The note is written and verified. Here is the summary.
+
+**Deliverable:** `/filesystem/CFDME-2025-041_transient_solve_disposition_revA.docx` — 10-page Word technical note on the CFD ME letterhead (AZ PE #48213 header/footer, page numbering), dated 10/10/2025, with signed reviewer block and PE stamp block carrying the stamp-boundary language ("CFD thermal analysis only. Fire-resistance rating certified separately by others."). Twelve tables, SI units on every value.
+
+**Disposition (signed):** attempt 3 (borrego/SLURM 41304, 09-Oct-2025) rejected as a solution of record; the steady route is closed; Mulshi directed not to start a fourth steady attempt; one transient LES fireFoam run of case 3.1-B (240°, 8 m/s) authorized.
+
+**The residual plateau**
+- Should show (Cetegen–Ahmed, D = 3.00 m, Modeling Std rev 4 §4): **0.87 Hz, 1.15 s** (D* = 3.76 m is not the D of the correlation; that would give 0.77 Hz/1.29 s).
+- Run showed one cycle per ≈1150 outer iterations = **11.50 s / 0.09 Hz** on the delivered deltaT of 0.01 s per iteration → **+896 % on period (9.96×), −90.0 % on frequency**. The log's "1.15 s" is the same count divided by 1000 (i.e. the reference deltaT 0.001 s), agreeing to **0.4 %** — a unit slip, and neither reading is a physical clock. The transient study settles it: 1.14/1.15/1.15 s on three grids.
+- **No steady solution exists** (§4: no time-invariant field any residual schedule can converge to; §3.6, §5). Tolerance loosened twice mid-run, still closed outside it at iteration 800 (delivered endTime was 2000).
+
+**Conformance:** EDC, JANAF, atm-boundary-layer inlet conforming; non-conforming items are the steady SIMPLE/RAS formulation, the **time-control block (the controlling item)**, the single-region (non-CHT) solve, the inherited DWA aerospace setup record, plus a fvDOM 32-ray deviation. Remedy: firm reference transient controlDict at Table 3 with Dynamic Smagorinsky or WALE.
+
+**Authorized block vs Mulshi's (9 entries differ, both values tabulated):** endTime 31.10 s (8.00 s startup + 23.09 s = 20 periods, shortest compliant) vs 2000 iters; writeInterval **0.0461 s** (25.05 samples/period, largest compliant; 0.0462 would fail) vs 100 iters; deltaT 0.001 vs 0.01 s; adjustTimeStep yes/no; maxCo 0.9 vs absent; **maxDeltaT 0.01 s** vs absent (ceiling from the firm reference dictionary); writeControl adjustableRunTime vs timeStep; startFrom latestTime vs startTime; writePrecision 8 vs 6.
+
+**Mesh/verification:** ran on the production mesh (11,214,862 cells, 5 cellZones, top z = 40 m, non-orth 58.34°, skewness 2.14) — not the 11,196,000-cell fluid-only study fine grid; verification covers mesh quality, D*/dx = 7.5 and Pope 84 % (both measured on the study grid) and dx sensitivity, and does **not** cover the 1.34 M-cell conjugate wall assembly, D*/dx or Pope on the production mesh, temporal resolution, or any GCI (invalid for LES). Carried forward: revC geometry, mesh, 30.1 MW source, solver stack, probes, and the inlet (Uref 8.0 m/s at Zref 6.1 m, z0 0.03 m, d 0.0 m, flowDir 240°).
+
+**Cost:** **4 h 28 m** one case, **26 h 49 m** matrix (fine-grid rate 6.96 s/h, 40.00 s in 5 h 45 m). Basis met on conditions 1, 3, 4, 5 and only by surrogate on 2 (no run of record on the production mesh); fixed-core-count premise not met. maxDeltaT never binds (4.5× the achieved 2.2 × 10⁻³ s step), max Co 0.90 against 0.9 = zero margin → figure is a lower-bound planning number, not a commitment. Attempt 3 burned **6 h 41 m = 1.50× one authorized case, 24.9 % of the matrix**, for 0.00 s of physical time; nothing of its flow field (including the "cycle-averaged" field) is usable downstream.
